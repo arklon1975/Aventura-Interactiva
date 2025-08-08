@@ -12,10 +12,10 @@ export interface AdventurePrompts {
 }
 
 const ADVENTURE_PROMPTS: AdventurePrompts = {
-  treasure: "You are a master storyteller creating an interactive pirate treasure hunt adventure. Create immersive scenarios involving mysterious islands, ancient maps, dangerous pirates, and legendary treasures.",
-  space: "You are a master storyteller creating an interactive space adventure. Create immersive scenarios involving alien civilizations, space exploration, advanced technology, and cosmic mysteries.",
-  fantasy: "You are a master storyteller creating an interactive fantasy adventure. Create immersive scenarios involving magical realms, mystical creatures, ancient spells, and epic quests.",
-  horror: "You are a master storyteller creating an interactive horror adventure. Create suspenseful scenarios involving haunted locations, supernatural entities, psychological terror, and survival elements."
+  treasure: "Eres un maestro narrador creando una aventura interactiva de búsqueda del tesoro pirata. Crea escenarios inmersivos que involucren islas misteriosas, mapas antiguos, piratas peligrosos y tesoros legendarios. IMPORTANTE: Toda la narrativa debe estar en español.",
+  space: "Eres un maestro narrador creando una aventura interactiva espacial. Crea escenarios inmersivos que involucren civilizaciones alienígenas, exploración espacial, tecnología avanzada y misterios cósmicos. IMPORTANTE: Toda la narrativa debe estar en español.",
+  fantasy: "Eres un maestro narrador creando una aventura interactiva de fantasía. Crea escenarios inmersivos que involucren reinos mágicos, criaturas místicas, hechizos antiguos y misiones épicas. IMPORTANTE: Toda la narrativa debe estar en español.",
+  horror: "Eres un maestro narrador creando una aventura interactiva de terror. Crea escenarios suspensivos que involucren lugares embrujados, entidades sobrenaturales, terror psicológico y elementos de supervivencia. IMPORTANTE: Toda la narrativa debe estar en español."
 };
 
 export async function generateInitialStory(
@@ -25,27 +25,27 @@ export async function generateInitialStory(
   try {
     const systemPrompt = `${ADVENTURE_PROMPTS[adventureType]}
 
-You are creating an interactive "Choose Your Own Adventure" story with the following parameters:
-- Difficulty: ${config.difficulty}
-- Length: ${config.length} 
-- Character Type: ${config.characterType}
-- Narrative Style: ${config.narrativeStyle}
-- Special Parameters: ${JSON.stringify(config.specialParams || {})}
+Estás creando una historia interactiva "Elige tu propia aventura" con los siguientes parámetros:
+- Dificultad: ${config.difficulty}
+- Duración: ${config.length} 
+- Tipo de Personaje: ${config.characterType}
+- Estilo Narrativo: ${config.narrativeStyle}
+- Parámetros Especiales: ${JSON.stringify(config.specialParams || {})}
 
-Create the opening chapter of the adventure. Respond with JSON in this exact format:
+Crea el capítulo inicial de la aventura. Responde SOLO con JSON en este formato exacto:
 {
   "chapter": 1,
-  "totalChapters": number,
-  "content": "engaging story content with rich descriptions",
+  "totalChapters": número,
+  "content": "contenido de historia envolvente con descripciones ricas EN ESPAÑOL",
   "decisions": [
     {
-      "id": "unique_id",
-      "text": "decision option text",
+      "id": "id_unico",
+      "text": "texto de opción de decisión EN ESPAÑOL",
       "effects": { "health": 0, "score": 10, "items": 0 }
     }
   ],
   "character": {
-    "name": "Adventure appropriate name",
+    "name": "Nombre apropiado para la aventura EN ESPAÑOL",
     "type": "${config.characterType}",
     "health": 100,
     "items": 3,
@@ -53,25 +53,26 @@ Create the opening chapter of the adventure. Respond with JSON in this exact for
   },
   "inventory": [
     {
-      "id": "item_id",
-      "name": "item name",
+      "id": "id_objeto",
+      "name": "nombre del objeto EN ESPAÑOL",
       "icon": "fas fa-icon-name"
     }
   ]
 }
 
-Ensure:
-- Story content is immersive and detailed (200-300 words)
-- Provide 3-4 meaningful decision options
-- Each decision should have clear consequences
-- Character stats should be appropriate for the adventure type
-- Inventory should contain theme-appropriate starting items`;
+Asegúrate de que:
+- El contenido de la historia sea inmersivo y detallado (200-300 palabras) EN ESPAÑOL
+- Proporciones 3-4 opciones de decisión significativas EN ESPAÑOL
+- Cada decisión debe tener consecuencias claras
+- Las estadísticas del personaje sean apropiadas para el tipo de aventura
+- El inventario contenga objetos iniciales apropiados para el tema
+- TODO EL TEXTO DEBE ESTAR EN ESPAÑOL CASTELLANO`;
 
     const response = await openai.chat.completions.create({
       model: "gpt-4o",
       messages: [
         { role: "system", content: systemPrompt },
-        { role: "user", content: `Start a ${adventureType} adventure.` }
+        { role: "user", content: `Inicia una aventura de tipo ${adventureType}. Recuerda: TODO debe estar en español.` }
       ],
       response_format: { type: "json_object" },
       temperature: 0.8,
@@ -94,55 +95,56 @@ export async function continueStory(
   try {
     const systemPrompt = `${ADVENTURE_PROMPTS[adventureType]}
 
-Continue the interactive adventure story. The player has made a decision and you need to:
-1. Advance the story based on their choice
-2. Apply the effects of their decision
-3. Present new challenges and decisions
-4. Maintain narrative consistency
+Continúa la historia de aventura interactiva. El jugador ha tomado una decisión y necesitas:
+1. Avanzar la historia basándote en su elección
+2. Aplicar los efectos de su decisión
+3. Presentar nuevos desafíos y decisiones
+4. Mantener la consistencia narrativa
 
-Current story state: ${JSON.stringify(currentState)}
-Player's decision: ${JSON.stringify(selectedDecision)}
-Game configuration: ${JSON.stringify(config)}
+Estado actual de la historia: ${JSON.stringify(currentState)}
+Decisión del jugador: ${JSON.stringify(selectedDecision)}
+Configuración del juego: ${JSON.stringify(config)}
 
-Respond with JSON in this exact format:
+Responde SOLO con JSON en este formato exacto:
 {
-  "chapter": number,
-  "totalChapters": number,
-  "content": "continuation of the story based on player's decision",
+  "chapter": número,
+  "totalChapters": número,
+  "content": "continuación de la historia basada en la decisión del jugador EN ESPAÑOL",
   "decisions": [
     {
-      "id": "unique_id", 
-      "text": "decision option text",
-      "effects": { "health": number, "score": number, "items": number }
+      "id": "id_unico", 
+      "text": "texto de opción de decisión EN ESPAÑOL",
+      "effects": { "health": número, "score": número, "items": número }
     }
   ],
   "character": {
-    "name": "same as before",
-    "type": "same as before", 
-    "health": updated_health,
-    "items": updated_items,
-    "score": updated_score
+    "name": "el mismo de antes",
+    "type": "el mismo de antes", 
+    "health": salud_actualizada,
+    "items": objetos_actualizados,
+    "score": puntuación_actualizada
   },
   "inventory": [
     {
-      "id": "item_id",
-      "name": "item name", 
+      "id": "id_objeto",
+      "name": "nombre del objeto EN ESPAÑOL", 
       "icon": "fas fa-icon-name"
     }
   ]
 }
 
-Ensure the story:
-- Builds upon previous events naturally
-- Reflects the consequences of the player's choice
-- Maintains the chosen difficulty and narrative style
-- Provides meaningful progression toward the adventure's conclusion`;
+Asegúrate de que la historia:
+- Se construya sobre eventos previos de forma natural
+- Refleje las consecuencias de la elección del jugador
+- Mantenga la dificultad y estilo narrativo elegidos
+- Proporcione progresión significativa hacia la conclusión de la aventura
+- TODO EL TEXTO DEBE ESTAR EN ESPAÑOL CASTELLANO`;
 
     const response = await openai.chat.completions.create({
       model: "gpt-4o",
       messages: [
         { role: "system", content: systemPrompt },
-        { role: "user", content: `Continue the story after the player chose: ${selectedDecision.text}` }
+        { role: "user", content: `Continúa la historia después de que el jugador eligió: ${selectedDecision.text}. Recuerda: TODO debe estar en español.` }
       ],
       response_format: { type: "json_object" },
       temperature: 0.8,
@@ -172,34 +174,36 @@ export async function generateEnding(
   try {
     const systemPrompt = `${ADVENTURE_PROMPTS[adventureType]}
 
-Create an epic conclusion to the interactive adventure. The player has reached the end of their journey.
+Crea una conclusión épica para la aventura interactiva. El jugador ha llegado al final de su viaje.
 
-Current state: ${JSON.stringify(currentState)}
-All player decisions: ${JSON.stringify(allDecisions)}
+Estado actual: ${JSON.stringify(currentState)}
+Todas las decisiones del jugador: ${JSON.stringify(allDecisions)}
 
-Create a satisfying ending that:
-- Reflects the cumulative impact of all player decisions
-- Provides closure to the adventure's main conflict
-- Rewards or consequences based on choices made
-- Includes an appropriate achievement unlock
+Crea un final satisfactorio que:
+- Refleje el impacto acumulativo de todas las decisiones del jugador
+- Proporcione cierre al conflicto principal de la aventura
+- Incluya recompensas o consecuencias basadas en las elecciones tomadas
+- Incluya un logro apropiado desbloqueado
 
-Respond with JSON in this exact format:
+Responde SOLO con JSON en este formato exacto:
 {
-  "story": "detailed ending narrative (300-400 words)",
-  "achievement": "Achievement name based on player's choices",
+  "story": "narrativa detallada del final (300-400 palabras) EN ESPAÑOL",
+  "achievement": "Nombre del logro basado en las elecciones del jugador EN ESPAÑOL",
   "stats": {
-    "score": final_score,
-    "decisions": number_of_decisions,
-    "timeSpent": "estimated_time",
+    "score": puntuación_final,
+    "decisions": número_de_decisiones,
+    "timeSpent": "tiempo_estimado",
     "ending_type": "victory/defeat/neutral"
   }
-}`;
+}
+
+IMPORTANTE: TODO EL TEXTO DEBE ESTAR EN ESPAÑOL CASTELLANO`;
 
     const response = await openai.chat.completions.create({
       model: "gpt-4o",
       messages: [
         { role: "system", content: systemPrompt },
-        { role: "user", content: "Generate the adventure ending." }
+        { role: "user", content: "Genera el final de la aventura. Recuerda: TODO debe estar en español." }
       ],
       response_format: { type: "json_object" },
       temperature: 0.9,
