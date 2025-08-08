@@ -3,6 +3,90 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Retro font */
+@import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+
+/* Retro UI theme overrides */
+.retro-ui {
+  --retro-bg: #000000;
+  --retro-fg: #ffffff;
+  --retro-cyan: #00ffff;
+  --retro-magenta: #ff00ff;
+  --retro-green: #00ff80;
+}
+
+.retro-ui .retro-panel {
+  background: var(--retro-bg) !important;
+  border: 2px solid var(--retro-cyan) !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+}
+
+.retro-ui .retro-image-wrapper {
+  border: 2px solid var(--retro-magenta);
+  border-radius: 0 !important;
+  position: relative;
+}
+
+.retro-ui .retro-image {
+  image-rendering: pixelated;
+  filter: saturate(1.2) contrast(1.2) brightness(0.95);
+}
+
+/* Si la imagen proviene de assets locales 8bit, no re-procesamos en canvas */
+.retro-ui img[src^="/assets/8bit/"] {
+  image-rendering: pixelated;
+  filter: none;
+}
+
+/* CRT scanlines + vignette */
+.retro-ui .retro-image-wrapper::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(255,255,255,0.06),
+      rgba(255,255,255,0.06) 1px,
+      rgba(0,0,0,0.06) 2px,
+      rgba(0,0,0,0.06) 3px
+    );
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+
+.retro-ui .retro-story {
+  font-family: 'VT323', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important;
+  color: var(--retro-fg) !important;
+  background: var(--retro-bg);
+  border: 2px solid var(--retro-green);
+  padding: 1rem;
+  line-height: 1.2;
+  font-size: 22px;
+}
+
+.retro-ui .retro-story .caret::after {
+  content: '▂';
+  display: inline-block;
+  margin-left: 6px;
+  animation: blink 1s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+.retro-ui .retro-button {
+  background: var(--retro-bg) !important;
+  border: 2px solid var(--retro-magenta) !important;
+  color: var(--retro-fg) !important;
+}
+.retro-ui .retro-button:hover {
+  background: var(--retro-magenta) !important;
+  color: #000 !important;
+}
+
 :root {
   --background: hsl(222 84% 4.9%);
   --foreground: hsl(210 40% 98%);

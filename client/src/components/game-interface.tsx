@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import useSpeechSynthesis from "@/hooks/use-speech-synthesis";
+import { toPixelArt } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
 import type { StoryState, Decision, AdventureType } from "@/types/game";
 
@@ -50,7 +51,7 @@ export default function GameInterface({
   };
 
   return (
-    <div className="min-h-screen" data-testid="game-interface">
+    <div className="min-h-screen retro-ui" data-testid="game-interface">
       {/* Progress Bar */}
       <div className="bg-slate-800/90 backdrop-blur-sm border-b border-slate-700 sticky top-16 z-40">
         <div className="container mx-auto px-4 py-3">
@@ -74,7 +75,7 @@ export default function GameInterface({
         <div className="grid lg:grid-cols-4 gap-8">
           {/* Story Panel */}
           <div className="lg:col-span-3">
-            <Card className="bg-slate-800/50 backdrop-blur-sm border-slate-700 mb-8">
+            <Card className="retro-panel mb-8">
               <CardContent className="p-8">
                 {/* Character Status */}
                 <div className="flex items-center justify-between mb-6 p-4 bg-slate-700/30 rounded-xl">
@@ -116,14 +117,25 @@ export default function GameInterface({
                 {/* Scene Image */}
                 {storyState.imageUrl && (
                   <div className="mb-8">
-                    <div className="relative overflow-hidden rounded-xl shadow-2xl">
+                    <div className="retro-image-wrapper overflow-hidden">
+                      {/* Usamos un pequeño truco: generamos versión pixelada en segundo plano */}
                       <img 
                         src={storyState.imageUrl}
                         alt="Escena de la aventura"
-                        className="w-full h-64 md:h-80 object-cover transition-transform duration-500 hover:scale-105"
+                        className="retro-image w-full h-64 md:h-80 object-cover hidden"
+                        onLoad={async (e) => {
+                          const el = e.currentTarget as HTMLImageElement;
+                          if ((el as any).dataset.pixelated === 'true') {
+                            el.classList.remove('hidden');
+                            return;
+                          }
+                          (el as any).dataset.pixelated = 'true';
+                          const pixel = await toPixelArt(el.src);
+                          el.src = pixel;
+                          el.classList.remove('hidden');
+                        }}
                         data-testid="img-scene"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 to-transparent"></div>
                     </div>
                   </div>
                 )}
@@ -186,8 +198,9 @@ export default function GameInterface({
                   </div>
                 </div>
                 <div className="prose prose-invert max-w-none">
-                  <div className="text-lg leading-relaxed mb-8 whitespace-pre-wrap" data-testid="text-story-content">
+                  <div className="retro-story mb-8 whitespace-pre-wrap" data-testid="text-story-content">
                     {storyState.content}
+                    <span className="caret" aria-hidden="true"></span>
                   </div>
                 </div>
 
@@ -253,7 +266,7 @@ export default function GameInterface({
           {/* Side Panel */}
           <div className="space-y-6">
             {/* Adventure Info */}
-            <Card className="bg-slate-800/50 backdrop-blur-sm border-slate-700">
+            <Card className="retro-panel">
               <CardContent className="p-6">
                 <h3 className="font-semibold mb-4 flex items-center">
                   <i className="fas fa-info-circle mr-2 text-blue-400"></i>
@@ -282,7 +295,7 @@ export default function GameInterface({
             </Card>
 
             {/* Inventory */}
-            <Card className="bg-slate-800/50 backdrop-blur-sm border-slate-700">
+            <Card className="retro-panel">
               <CardContent className="p-6">
                 <h3 className="font-semibold mb-4 flex items-center">
                   <i className="fas fa-backpack mr-2 text-green-400"></i>
@@ -304,7 +317,7 @@ export default function GameInterface({
             </Card>
 
             {/* Quick Actions */}
-            <Card className="bg-slate-800/50 backdrop-blur-sm border-slate-700">
+            <Card className="retro-panel">
               <CardContent className="p-6">
                 <h3 className="font-semibold mb-4 flex items-center">
                   <i className="fas fa-bolt mr-2 text-yellow-400"></i>

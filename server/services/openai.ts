@@ -12,10 +12,10 @@ export interface ImagePrompts {
 }
 
 const IMAGE_STYLE_PROMPTS: ImagePrompts = {
-  treasure: "Estilo de ilustración de aventura pirata, colores cálidos y dorados, atmósfera épica de los mares, detallado y cinematográfico",
-  space: "Estilo de ciencia ficción futurista, colores fríos y neones, atmósfera espacial épica, alta tecnología, detallado y cinematográfico", 
-  fantasy: "Estilo de fantasía épica, colores mágicos y vibrantes, atmósfera mística y encantada, detallado y cinematográfico",
-  horror: "Estilo de terror atmosférico, colores oscuros y sombríos, atmósfera inquietante y misteriosa, detallado y cinematográfico"
+  treasure: "Pixel art retro 8/16-bit, paleta limitada tipo EGA/CGA, baja resolución escalada con nearest-neighbor, temática pirata, alto contraste",
+  space: "Pixel art retro 8/16-bit, paleta limitada tipo EGA/CGA, baja resolución escalada con nearest-neighbor, temática espacial futurista",
+  fantasy: "Pixel art retro 8/16-bit, paleta limitada tipo EGA/CGA, baja resolución escalada con nearest-neighbor, temática de fantasía épica",
+  horror: "Pixel art retro 8/16-bit, paleta limitada tipo EGA/CGA, baja resolución escalada con nearest-neighbor, temática de terror atmosférico"
 };
 
 export interface AdventurePrompts {
@@ -34,10 +34,10 @@ const ADVENTURE_PROMPTS: AdventurePrompts = {
 
 // Fallback: construir una URL de imagen temática cuando no sea posible usar OpenAI (límites/errores)
 const FALLBACK_KEYWORDS: Record<keyof AdventurePrompts, string[]> = {
-  treasure: ["pirate", "treasure", "ship", "map", "island"],
-  space: ["space", "galaxy", "astronaut", "nebula", "starship"],
-  fantasy: ["fantasy", "dragon", "castle", "wizard", "magic"],
-  horror: ["horror", "haunted", "night", "ghost", "dark"],
+  treasure: ["pixel art", "8bit", "pirate", "treasure", "island"],
+  space: ["pixel art", "8bit", "space", "galaxy", "starship"],
+  fantasy: ["pixel art", "8bit", "fantasy", "dragon", "castle"],
+  horror: ["pixel art", "8bit", "horror", "haunted", "night"],
 };
 
 function computeSimpleSeed(input: string): number {
@@ -60,14 +60,34 @@ function getFallbackImageUrl(
     .join(",")}&sig=${seed}`;
 }
 
+// Preferir assets locales 8-bit ubicados en client/public/assets/8bit/{tipo}/{n}.jpg
+function getLocalPixelArtUrl(
+  adventureType: keyof AdventurePrompts,
+  sceneDescription: string,
+): string {
+  const defaultCountByType: Record<string, number> = {
+    treasure: parseInt(process.env.LOCAL_8BIT_ASSETS_COUNT_TREASURE || "8", 10),
+    space: parseInt(process.env.LOCAL_8BIT_ASSETS_COUNT_SPACE || "8", 10),
+    fantasy: parseInt(process.env.LOCAL_8BIT_ASSETS_COUNT_FANTASY || "8", 10),
+    horror: parseInt(process.env.LOCAL_8BIT_ASSETS_COUNT_HORROR || "8", 10),
+  };
+  const count = Math.max(1, defaultCountByType[adventureType] || 8);
+  const index = (computeSimpleSeed(sceneDescription) % count) + 1; // 1..count
+  // Puedes usar .png o .jpg; mantenemos .jpg por defecto
+  return `/assets/8bit/${adventureType}/${index}.jpg`;
+}
+
 export async function generateSceneImage(
   adventureType: keyof AdventurePrompts,
   sceneDescription: string
 ): Promise<string> {
   const useOpenAIImages = process.env.ENABLE_OPENAI_IMAGES !== "false";
+  const preferLocalAssets = process.env.PREFER_LOCAL_8BIT_ASSETS === "true";
   // Si está deshabilitado explícitamente, usar fallback inmediato
   if (!useOpenAIImages) {
-    return getFallbackImageUrl(adventureType, sceneDescription);
+    return preferLocalAssets
+      ? getLocalPixelArtUrl(adventureType, sceneDescription)
+      : getFallbackImageUrl(adventureType, sceneDescription);
   }
 
   try {
@@ -95,6 +115,9 @@ export async function generateSceneImage(
   }
 
   // Fallback siempre devuelve una imagen representativa
+  if (preferLocalAssets) {
+    return getLocalPixelArtUrl(adventureType, sceneDescription);
+  }
   return getFallbackImageUrl(adventureType, sceneDescription);
 }
 

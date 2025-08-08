@@ -8,6 +8,7 @@ import Home from "@/pages/home";
 import Game from "@/pages/game";
 import NotFound from "@/pages/not-found";
 import type { AdventureType, StoryState } from "@/types/game";
+import AgeGate from "@/components/age-gate";
 
 function Router() {
   const [gameState, setGameState] = useState<{
@@ -15,6 +16,7 @@ function Router() {
     adventureType: AdventureType;
     initialState: StoryState;
   } | null>(null);
+  const [isAgeVerified, setIsAgeVerified] = useState<boolean>(false);
 
   const handleStartGame = (gameId: string, adventureType: AdventureType, initialState: StoryState) => {
     setGameState({ gameId, adventureType, initialState });
@@ -25,27 +27,27 @@ function Router() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-900 text-white">
+    <div className="min-h-screen bg-black text-white retro-ui">
       {/* Main Navigation */}
-      <nav className="bg-slate-800/50 backdrop-blur-sm border-b border-slate-700 sticky top-0 z-50">
+      <nav className="bg-black border-b border-cyan-400 sticky top-0 z-50">
         <div className="container mx-auto px-4 py-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
-              <i className="fas fa-book-open text-2xl text-blue-400"></i>
-              <h1 className="text-xl font-bold bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">
+              <i className="fas fa-book-open text-2xl text-cyan-400"></i>
+              <h1 className="text-xl font-bold" style={{fontFamily: 'VT323, monospace'}}>
                 Aventuras Interactivas
               </h1>
             </div>
             <div className="flex items-center space-x-4">
               <button 
-                className="text-slate-400 hover:text-white transition-colors"
+                className="text-slate-300 hover:text-white transition-colors"
                 data-testid="button-settings"
               >
                 <i className="fas fa-cog"></i>
               </button>
               {gameState && (
                 <button 
-                  className="text-slate-400 hover:text-white transition-colors"
+                  className="text-slate-300 hover:text-white transition-colors"
                   data-testid="button-save"
                 >
                   <i className="fas fa-save"></i>
@@ -56,6 +58,9 @@ function Router() {
         </div>
       </nav>
 
+      {!isAgeVerified ? (
+        <AgeGate onConfirm={() => setIsAgeVerified(true)} />
+      ) : (
       <Switch>
         <Route path="/">
           {gameState ? (
@@ -71,6 +76,7 @@ function Router() {
         </Route>
         <Route component={NotFound} />
       </Switch>
+      )}
     </div>
   );
 }

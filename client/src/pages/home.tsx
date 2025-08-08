@@ -3,6 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import AdventureSelector from "@/components/adventure-selector";
 import ParameterConfig from "@/components/parameter-config";
+import Credits from "@/components/credits";
 import { apiRequest } from "@/lib/queryClient";
 import type { GameConfig, AdventureType, StoryState } from "@/types/game";
 
@@ -68,7 +69,10 @@ export default function Home({ onStartGame }: HomeProps) {
       )}
 
       {currentScreen === 'selector' && (
-        <AdventureSelector onSelectAdventure={handleSelectAdventure} />
+        <>
+          <AdventureSelector onSelectAdventure={handleSelectAdventure} />
+          <Credits />
+        </>
       )}
 
       {currentScreen === 'config' && selectedAdventure && (
