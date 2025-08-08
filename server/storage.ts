@@ -50,6 +50,9 @@ export class MemStorage implements IStorage {
       id,
       createdAt: now,
       updatedAt: now,
+      decisions: insertGameState.decisions || [],
+      score: insertGameState.score || 0,
+      isCompleted: insertGameState.isCompleted || 0,
     };
     this.gameStates.set(id, gameState);
     return gameState;
