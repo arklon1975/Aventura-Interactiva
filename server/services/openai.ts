@@ -4,6 +4,20 @@ import type { GameConfig, StoryState, Decision } from "@shared/schema";
 // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
+export interface ImagePrompts {
+  treasure: string;
+  space: string;
+  fantasy: string;
+  horror: string;
+}
+
+const IMAGE_STYLE_PROMPTS: ImagePrompts = {
+  treasure: "Estilo de ilustración de aventura pirata, colores cálidos y dorados, atmósfera épica de los mares, detallado y cinematográfico",
+  space: "Estilo de ciencia ficción futurista, colores fríos y neones, atmósfera espacial épica, alta tecnología, detallado y cinematográfico", 
+  fantasy: "Estilo de fantasía épica, colores mágicos y vibrantes, atmósfera mística y encantada, detallado y cinematográfico",
+  horror: "Estilo de terror atmosférico, colores oscuros y sombríos, atmósfera inquietante y misteriosa, detallado y cinematográfico"
+};
+
 export interface AdventurePrompts {
   treasure: string;
   space: string;
@@ -17,6 +31,29 @@ const ADVENTURE_PROMPTS: AdventurePrompts = {
   fantasy: "Eres un maestro narrador creando una aventura interactiva de fantasía. Crea escenarios inmersivos que involucren reinos mágicos, criaturas místicas, hechizos antiguos y misiones épicas. IMPORTANTE: Toda la narrativa debe estar en español.",
   horror: "Eres un maestro narrador creando una aventura interactiva de terror. Crea escenarios suspensivos que involucren lugares embrujados, entidades sobrenaturales, terror psicológico y elementos de supervivencia. IMPORTANTE: Toda la narrativa debe estar en español."
 };
+
+export async function generateSceneImage(
+  adventureType: keyof AdventurePrompts,
+  sceneDescription: string
+): Promise<string> {
+  try {
+    const imageStyle = IMAGE_STYLE_PROMPTS[adventureType];
+    const prompt = `${sceneDescription}. ${imageStyle}. Sin texto en la imagen.`;
+    
+    const response = await openai.images.generate({
+      model: "dall-e-3",
+      prompt: prompt,
+      n: 1,
+      size: "1024x1024",
+      quality: "standard",
+    });
+
+    return response.data?.[0]?.url || "";
+  } catch (error) {
+    console.error("Error generating scene image:", error);
+    return ""; // Return empty string if image generation fails
+  }
+}
 
 export async function generateInitialStory(
   adventureType: keyof AdventurePrompts,
@@ -79,6 +116,16 @@ Asegúrate de que:
     });
 
     const storyData = JSON.parse(response.choices[0].message.content || "{}");
+    
+    // Generate image for the initial scene
+    try {
+      const imageUrl = await generateSceneImage(adventureType, storyData.content);
+      storyData.imageUrl = imageUrl;
+    } catch (error) {
+      console.error("Failed to generate initial scene image:", error);
+      storyData.imageUrl = "";
+    }
+    
     return storyData as StoryState;
   } catch (error) {
     console.error("Error generating initial story:", error);
@@ -157,6 +204,18 @@ Asegúrate de que la historia:
       storyData.character.health = Math.max(0, Math.min(100, storyData.character.health + (selectedDecision.effects.health || 0)));
       storyData.character.score = Math.max(0, storyData.character.score + (selectedDecision.effects.score || 0));
       storyData.character.items = Math.max(0, storyData.character.items + (selectedDecision.effects.items || 0));
+    }
+    
+    // Generate image for the new scene (only for key chapters)
+    const shouldGenerateImage = storyData.chapter % 2 === 1 || storyData.chapter === storyData.totalChapters;
+    if (shouldGenerateImage) {
+      try {
+        const imageUrl = await generateSceneImage(adventureType, storyData.content);
+        storyData.imageUrl = imageUrl;
+      } catch (error) {
+        console.error("Failed to generate scene image:", error);
+        storyData.imageUrl = "";
+      }
     }
     
     return storyData as StoryState;

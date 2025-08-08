@@ -51,6 +51,7 @@ export const storyStateSchema = z.object({
   chapter: z.number(),
   totalChapters: z.number(),
   content: z.string(),
+  imageUrl: z.string().optional(),
   decisions: z.array(decisionSchema),
   character: z.object({
     name: z.string(),

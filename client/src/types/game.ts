@@ -30,6 +30,7 @@ export interface StoryState {
   chapter: number;
   totalChapters: number;
   content: string;
+  imageUrl?: string;
   decisions: Decision[];
   character: Character;
   inventory: InventoryItem[];

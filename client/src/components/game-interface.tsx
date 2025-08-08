@@ -111,6 +111,21 @@ export default function GameInterface({
                   </div>
                 </div>
 
+                {/* Scene Image */}
+                {storyState.imageUrl && (
+                  <div className="mb-8">
+                    <div className="relative overflow-hidden rounded-xl shadow-2xl">
+                      <img 
+                        src={storyState.imageUrl}
+                        alt="Escena de la aventura"
+                        className="w-full h-64 md:h-80 object-cover transition-transform duration-500 hover:scale-105"
+                        data-testid="img-scene"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 to-transparent"></div>
+                    </div>
+                  </div>
+                )}
+
                 {/* Story Content */}
                 <div className="prose prose-invert max-w-none">
                   <div className="text-lg leading-relaxed mb-8 whitespace-pre-wrap" data-testid="text-story-content">
@@ -159,7 +174,18 @@ export default function GameInterface({
                     <div className="animate-spin">
                       <i className="fas fa-robot text-blue-400"></i>
                     </div>
-                    <span className="text-blue-300">La IA está generando tu próxima aventura...</span>
+                    <div className="flex-1">
+                      <span className="text-blue-300 block">La IA está generando tu próxima aventura...</span>
+                      <div className="flex items-center mt-2 text-sm text-blue-400">
+                        <i className="fas fa-image mr-2"></i>
+                        <span>Creando imagen de la escena</span>
+                        <div className="ml-2 flex space-x-1">
+                          <div className="w-1 h-1 bg-blue-400 rounded-full animate-pulse" style={{animationDelay: '0ms'}}></div>
+                          <div className="w-1 h-1 bg-blue-400 rounded-full animate-pulse" style={{animationDelay: '200ms'}}></div>
+                          <div className="w-1 h-1 bg-blue-400 rounded-full animate-pulse" style={{animationDelay: '400ms'}}></div>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </CardContent>
               </Card>
