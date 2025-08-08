@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import useSpeechSynthesis from "@/hooks/use-speech-synthesis";
 import { Card, CardContent } from "@/components/ui/card";
 import type { StoryState, Decision, AdventureType } from "@/types/game";
 
@@ -21,6 +22,7 @@ export default function GameInterface({
   onEndAdventure 
 }: GameInterfaceProps) {
   const progressPercentage = (storyState.chapter / storyState.totalChapters) * 100;
+  const speech = useSpeechSynthesis({ defaultRate: 1, defaultPitch: 1 });
 
   const getDecisionEmoji = (decision: Decision) => {
     const text = decision.text.toLowerCase();
@@ -126,7 +128,63 @@ export default function GameInterface({
                   </div>
                 )}
 
-                {/* Story Content */}
+                {/* Story Content + Accessibility: Narrador por voz */}
+                <div className="flex items-center justify-between mb-4">
+                  <div className="text-slate-400 text-sm">Narrador</div>
+                  <div className="flex items-center gap-2">
+                    <select
+                      aria-label="Seleccionar voz"
+                      className="bg-slate-700 text-sm rounded px-2 py-1 border border-slate-600"
+                      value={speech.selectedVoice?.name || ""}
+                      onChange={(e) => {
+                        const v = speech.voices.find((x) => x.name === e.target.value);
+                        speech.setVoice(v);
+                      }}
+                      disabled={!speech.supported}
+                    >
+                      {speech.voices.map((v) => (
+                        <option key={v.name} value={v.name}>{v.name} ({v.lang})</option>
+                      ))}
+                    </select>
+                    <label className="text-xs text-slate-400" htmlFor="rate">Velocidad</label>
+                    <input
+                      id="rate"
+                      type="range"
+                      min={0.5}
+                      max={1.5}
+                      step={0.1}
+                      value={speech.rate}
+                      onChange={(e) => speech.setRate(Number(e.target.value))}
+                    />
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => speech.speak(`${storyState.content}\n\nOpciones: ${storyState.decisions.map(d => d.text).join(', ')}`)}
+                      disabled={!speech.supported}
+                      data-testid="button-tts-play"
+                    >
+                      <i className="fas fa-play mr-1" /> Reproducir
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => (speech.paused ? speech.resume() : speech.pause())}
+                      disabled={!speech.supported || !speech.speaking}
+                      data-testid="button-tts-pause"
+                    >
+                      <i className="fas fa-pause mr-1" /> {speech.paused ? 'Reanudar' : 'Pausar'}
+                    </Button>
+                    <Button
+                      variant="destructive"
+                      size="sm"
+                      onClick={() => speech.cancel()}
+                      disabled={!speech.supported}
+                      data-testid="button-tts-stop"
+                    >
+                      <i className="fas fa-stop mr-1" /> Detener
+                    </Button>
+                  </div>
+                </div>
                 <div className="prose prose-invert max-w-none">
                   <div className="text-lg leading-relaxed mb-8 whitespace-pre-wrap" data-testid="text-story-content">
                     {storyState.content}

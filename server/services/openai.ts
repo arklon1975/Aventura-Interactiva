@@ -32,27 +32,70 @@ const ADVENTURE_PROMPTS: AdventurePrompts = {
   horror: "Eres un maestro narrador creando una aventura interactiva de terror. Crea escenarios suspensivos que involucren lugares embrujados, entidades sobrenaturales, terror psicológico y elementos de supervivencia. IMPORTANTE: Toda la narrativa debe estar en español."
 };
 
+// Fallback: construir una URL de imagen temática cuando no sea posible usar OpenAI (límites/errores)
+const FALLBACK_KEYWORDS: Record<keyof AdventurePrompts, string[]> = {
+  treasure: ["pirate", "treasure", "ship", "map", "island"],
+  space: ["space", "galaxy", "astronaut", "nebula", "starship"],
+  fantasy: ["fantasy", "dragon", "castle", "wizard", "magic"],
+  horror: ["horror", "haunted", "night", "ghost", "dark"],
+};
+
+function computeSimpleSeed(input: string): number {
+  let hash = 0;
+  for (let index = 0; index < input.length; index += 1) {
+    hash = (hash * 31 + input.charCodeAt(index)) >>> 0;
+  }
+  return hash % 1000;
+}
+
+function getFallbackImageUrl(
+  adventureType: keyof AdventurePrompts,
+  sceneDescription: string,
+): string {
+  const keywords = FALLBACK_KEYWORDS[adventureType] ?? ["adventure"];
+  const seed = computeSimpleSeed(sceneDescription);
+  // Unsplash Source devuelve una imagen aleatoria acorde a los keywords; `sig` asegura variación determinista
+  return `https://source.unsplash.com/1024x1024/?${keywords
+    .map(encodeURIComponent)
+    .join(",")}&sig=${seed}`;
+}
+
 export async function generateSceneImage(
   adventureType: keyof AdventurePrompts,
   sceneDescription: string
 ): Promise<string> {
+  const useOpenAIImages = process.env.ENABLE_OPENAI_IMAGES !== "false";
+  // Si está deshabilitado explícitamente, usar fallback inmediato
+  if (!useOpenAIImages) {
+    return getFallbackImageUrl(adventureType, sceneDescription);
+  }
+
   try {
     const imageStyle = IMAGE_STYLE_PROMPTS[adventureType];
     const prompt = `${sceneDescription}. ${imageStyle}. Sin texto en la imagen.`;
-    
+
     const response = await openai.images.generate({
       model: "dall-e-3",
-      prompt: prompt,
+      prompt,
       n: 1,
       size: "1024x1024",
       quality: "standard",
     });
 
-    return response.data?.[0]?.url || "";
-  } catch (error) {
-    console.error("Error generating scene image:", error);
-    return ""; // Return empty string if image generation fails
+    const url = response.data?.[0]?.url;
+    if (url && url.length > 0) {
+      return url;
+    }
+  } catch (error: any) {
+    // Manejo explícito de rate limits u otros errores
+    const code = error?.error?.code || error?.code || "unknown";
+    const status = error?.status || error?.response?.status;
+    console.error("Error generating scene image:", { code, status });
+    // Continuamos a fallback
   }
+
+  // Fallback siempre devuelve una imagen representativa
+  return getFallbackImageUrl(adventureType, sceneDescription);
 }
 
 export async function generateInitialStory(
@@ -246,7 +289,7 @@ Crea un final satisfactorio que:
 
 Responde SOLO con JSON en este formato exacto:
 {
-  "story": "narrativa detallada del final (300-400 palabras) EN ESPAÑOL",
+  "story": "narrativa detallada del final (300-400 palabras) EN ESPAÑOL",https://replit.com/~
   "achievement": "Nombre del logro basado en las elecciones del jugador EN ESPAÑOL",
   "stats": {
     "score": puntuación_final,
